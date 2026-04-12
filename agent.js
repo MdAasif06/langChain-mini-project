@@ -2,6 +2,7 @@ import { createAgent, tool, humanInTheLoopMiddleware } from "langchain";
 import * as z from "zod";
 import { ChatGroq } from "@langchain/groq";
 import { MemorySaver } from "@langchain/langgraph";
+import readLIne from "node:readline/promises";
 
 // Installing the OpenAI integration
 // npm install @langchain/openai
@@ -162,20 +163,43 @@ const agent = createAgent({
   ],
   checkpointer: new MemorySaver(),
 });
+async function main() {
+  const rl = readLIne.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
 
-const response = await agent.invoke(
-  {
-    messages: [
+  while (true) {
+    const intrupts = [];
+    const query= await rl.question("You: ")
+    const response = await agent.invoke(
       {
-        role: "user",
-        content:
-          "Hey is there any refund requests?, I wanted to refund them asap.",
+        messages: [
+          {
+            role: "user",
+            content:query
+              // "Hey is there any refund requests?, I wanted to refund them asap.",
+          },
+        ],
       },
-    ],
-  },
-  { configurable: { thread_id: "1" } },
-);
-console.log(
-  "Interrupt payload:",
-  JSON.stringify(response.__interrupt__ ?? null, null, 2),
-);
+      { configurable: { thread_id: "1" } },
+    );
+
+    let output = "";
+    if (response.__interrupt__.length) {
+      // console.log("coming....",response.__interrupt__[0])
+      intrupts.push(response.__interrupt__[0]);
+      output +=
+        response.__interrupt__[0].value.actionRequests[0].description + "\n\n";
+      output += "Choose:\n";
+
+      output +=
+        response.__interrupt__[0].value.reviewConfigs[0].allowedDecisions
+          .filter((decison) => decison != "edit")
+          .map((decison, ind) => `${ind + 1}. ${decison}`)
+          .join("\n");
+    }
+    console.log(output);
+  }
+}
+main();
