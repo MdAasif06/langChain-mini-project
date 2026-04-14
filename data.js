@@ -1,3 +1,5 @@
+
+
  [
   {
     "id": "8b9f061e8261e87ff6280c5735c595bb",
@@ -37,4 +39,13 @@ Args:{"emails":["rahul.sharma@gmail.com","anita.verma@gmail.com","priya.singh@gm
 Choose
 1.approve
 2.reject
+
 `
+
+const obj={
+  resume:{
+    interruptId:{decisions:[{type:"approved"}]}
+  }
+}
+
+resume[interrupt.id]={decisions:[{type:"approved"}]}

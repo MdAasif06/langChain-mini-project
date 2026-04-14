@@ -3,6 +3,8 @@ import * as z from "zod";
 import { ChatGroq } from "@langchain/groq";
 import { MemorySaver } from "@langchain/langgraph";
 import readLIne from "node:readline/promises";
+import { Command } from "@langchain/langgraph";
+
 
 // Installing the OpenAI integration
 // npm install @langchain/openai
@@ -170,9 +172,16 @@ async function main() {
   });
 
   while (true) {
-    const intrupts = [];
+    let intrupts = [];
+  
     const query= await rl.question("You: ")
     const response = await agent.invoke(
+      intrupts.length ?
+      new Command({resume:{
+        [intrupts?.[0]?.id]:{
+          decisons:[{type:query=='1'?"approve":"reject"}]
+        }
+      }}):
       {
         messages: [
           {
@@ -184,6 +193,7 @@ async function main() {
       },
       { configurable: { thread_id: "1" } },
     );
+    intrupts=[]
 
     let output = "";
     if (response.__interrupt__.length) {
