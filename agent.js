@@ -8,8 +8,6 @@ import { Command } from "@langchain/langgraph";
 
 // Installing the OpenAI integration
 // npm install @langchain/openai
-// Installing the Anthropic integration
-// npm install @langchain/anthropic
 const gmailEmails = {
   messages: [
     {
@@ -137,7 +135,7 @@ const getEmails = tool(
 const refund = tool(
   async ({ emails }) => {
     //todo:access backend api call
-    console.log("Refunding these emails:", emails);
+    // console.log("Refunding these emails:", emails);
     return "✅ All refund process are successfully";
   },
   {
@@ -174,7 +172,8 @@ async function main() {
   while (true) {
     let intrupts = [];
   
-    const query= await rl.question("You: ")
+    const query= await rl.question("You can start : ")
+    if(query === '/bye') break;
     const response = await agent.invoke(
       intrupts.length ?
       new Command({resume:{
@@ -196,20 +195,21 @@ async function main() {
     intrupts=[]
 
     let output = "";
-    if (response.__interrupt__.length) {
+    if (response?.__interrupt__?.length) {
       // console.log("coming....",response.__interrupt__[0])
       intrupts.push(response.__interrupt__[0]);
-      output +=
-        response.__interrupt__[0].value.actionRequests[0].description + "\n\n";
+      output += response.__interrupt__[0].value.actionRequests[0].description + "\n\n";
       output += "Choose:\n";
 
-      output +=
-        response.__interrupt__[0].value.reviewConfigs[0].allowedDecisions
+      output += response.__interrupt__[0].value.reviewConfigs[0].allowedDecisions
           .filter((decison) => decison != "edit")
           .map((decison, ind) => `${ind + 1}. ${decison}`)
           .join("\n");
+    }else{
+      output += response.messages[response.messages.length-1].content;
     }
     console.log(output);
   }
+  rl.close()
 }
 main();
